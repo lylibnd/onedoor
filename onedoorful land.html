@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>lyli's onedoorful land! ⋆.˚</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-cute: 'Fredoka', sans-serif;
+      --font-pixel: 'Silkscreen', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-cute);
+      background-color: #141914;
+    }
+
+    .font-pixel {
+      font-family: var(--font-pixel);
+    }
+
+    .font-cute {
+      font-family: var(--font-cute);
+    }
+
+    /* Pixelated retro rendering for canvas & sprites */
+    .pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Page 1 Intro Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    @keyframes bobArrow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes popModal {
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.9); }
+      70% { opacity: 1; transform: translate(-50%, -3px) scale(1.02); }
+      100% { opacity: 1; transform: translate(-50%, 0px) scale(1); }
+    }
+
+    @keyframes popModalMobile {
+      0% { opacity: 0; transform: translateY(20px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0px) scale(1); }
+    }
+
+    .animate-float-slow {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+
+    .animate-twinkle {
+      animation: twinkle 2.2s ease-in-out infinite;
+    }
+
+    .animate-bob-arrow {
+      animation: bobArrow 1.1s ease-in-out infinite;
+    }
+
+    .modal-enter {
+      animation: popModal 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @media (max-width: 640px) {
+      .modal-enter {
+        animation: popModalMobile 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+    }
+
+    /* Gingham patterns for cute cards */
+    .gingham-red {
+      background-color: #fff8f6;
+      background-image:
+        linear-gradient(90deg, rgba(235, 118, 102, 0.16) 50%, transparent 50%),
+        linear-gradient(rgba(235, 118, 102, 0.16) 50%, transparent 50%);
+      background-size: 20px 20px;
+    }
+
+    .gingham-green {
+      background-color: #f6fbf4;
+      background-image:
+        linear-gradient(90deg, rgba(124, 179, 105, 0.18) 50%, transparent 50%),
+        linear-gradient(rgba(124, 179, 105, 0.18) 50%, transparent 50%);
+      background-size: 20px 20px;
+    }
+
+    .gingham-blue {
+      background-color: #f4f9fd;
+      background-image:
+        linear-gradient(90deg, rgba(114, 168, 214, 0.18) 50%, transparent 50%),
+        linear-gradient(rgba(114, 168, 214, 0.18) 50%, transparent 50%);
+      background-size: 20px 20px;
+    }
+
+    .gingham-brown {
+      background-color: #fdf9f4;
+      background-image:
+        linear-gradient(90deg, rgba(178, 134, 102, 0.18) 50%, transparent 50%),
+        linear-gradient(rgba(178, 134, 102, 0.18) 50%, transparent 50%);
+      background-size: 20px 20px;
+    }
+
+    .gingham-grey {
+      background-color: #f8f8f9;
+      background-image:
+        linear-gradient(90deg, rgba(145, 150, 160, 0.18) 50%, transparent 50%),
+        linear-gradient(rgba(145, 150, 160, 0.18) 50%, transparent 50%);
+      background-size: 20px 20px;
+    }
+
+    .gingham-apricot {
+      background-color: #fffaf4;
+      background-image:
+        linear-gradient(90deg, rgba(242, 166, 109, 0.18) 50%, transparent 50%),
+        linear-gradient(rgba(242, 166, 109, 0.18) 50%, transparent 50%);
+      background-size: 20px 20px;
+    }
+
+    /* Cozy retro DS / Animal Crossing window border */
+    .ds-card {
+      border: 3px solid #594436;
+      box-shadow: 0 6px 0 #594436, 0 14px 28px rgba(34, 28, 20, 0.28);
+    }
+
+    .ds-btn {
+      border: 2.5px solid #594436;
+      box-shadow: 0 3px 0 #594436;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .ds-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 #594436;
+    }
+
+    .ds-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #594436;
+    }
+
+    /* Soft fisheye lens vignette inspired by the reference screenshots */
+    .fisheye-frame {
+      box-shadow: inset 0 0 70px rgba(18, 28, 16, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <!-- Main Interactive Garden Canvas (runs continuously behind Page 1 and powers Page 2) -->
+  <div id="app-root" class="relative w-full h-full overflow-hidden">
+    <canvas id="garden-canvas" class="block w-full h-full cursor-pointer"></canvas>
+
+    <!-- Subtle Fisheye Lens Rim Overlay matching the cute DS/3DS picnic camera vibe -->
+    <div class="pointer-events-none absolute inset-0 fisheye-frame"></div>
+
+    <!-- ==================== PAGE 1: WELCOME INTRO OVERLAY ==================== -->
+    <div
+      id="intro-overlay"
+      class="absolute inset-0 z-30 flex flex-col items-center justify-center px-6 text-center transition-all duration-1000 ease-in-out"
+      style="background: radial-gradient(circle at center, rgba(235, 248, 255, 0.72) 0%, rgba(196, 232, 178, 0.82) 60%, rgba(116, 163, 94, 0.92) 100%); backdrop-filter: blur(5px);"
+    >
+      <!-- Decorative floating pixel daisies & sparkles on Page 1 -->
+      <div class="pointer-events-none absolute inset-0 overflow-hidden">
+        <span class="font-pixel absolute top-[16%] left-[18%] text-2xl sm:text-3xl text-white drop-shadow animate-twinkle">✿</span>
+        <span class="font-pixel absolute top-[22%] right-[20%] text-xl sm:text-2xl text-amber-200 drop-shadow animate-twinkle" style="animation-delay: 0.6s;">✦</span>
+        <span class="font-pixel absolute bottom-[24%] left-[24%] text-xl sm:text-2xl text-amber-100 drop-shadow animate-twinkle" style="animation-delay: 1.1s;">⋆.˚</span>
+        <span class="font-pixel absolute bottom-[20%] right-[18%] text-2xl sm:text-3xl text-white drop-shadow animate-twinkle" style="animation-delay: 0.4s;">✿</span>
+      </div>
+
+      <!-- Mini animated BBNEXDO preview badge -->
+      <div class="animate-float-slow mb-5 flex items-center gap-2 rounded-full bg-white/90 px-4 py-1.5 ds-card">
+        <span class="font-pixel text-xs sm:text-sm text-[#6b8e4e]">⋆.˚ BBNEXDO PICNIC GARDEN ⋆.˚</span>
+      </div>
+
+      <!-- Main Welcome Text requested by user -->
+      <h1
+        id="welcome-title"
+        class="animate-float-slow max-w-2xl text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#4c392c] drop-shadow-[0_3px_0_rgba(255,255,255,0.95)] leading-snug"
+      >
+        Welcome to lyli's<br class="sm:hidden" /> onedoorful land!
+      </h1>
+
+      <p class="mt-4 font-pixel text-xs sm:text-sm text-[#5f4b3c] bg-white/75 px-4 py-1.5 rounded-full border border-[#594436]/30">
+        entering the meadow... 🌼
+      </p>
+
+      <button
+        id="skip-intro-btn"
+        class="mt-6 ds-btn rounded-full bg-[#fff9e6] px-5 py-2 text-sm font-semibold text-[#594436] hover:bg-[#ffefc2] cursor-pointer"
+      >
+        enter garden now ➔
+      </button>
+    </div>
+
+    <!-- ==================== PAGE 2: HUD & INTERACTIVE HINTS ==================== -->
+    <div id="garden-hud" class="pointer-events-none absolute inset-0 z-20 opacity-0 transition-opacity duration-700">
+      <!-- Top Left Cozy Title Tag -->
+      <div class="absolute top-3 left-3 sm:top-5 sm:left-5 flex items-center gap-2 pointer-events-auto">
+        <div class="rounded-2xl bg-[#fffdf7]/95 px-3.5 py-2 ds-card flex items-center gap-2">
+          <span class="text-base sm:text-lg">🌼</span>
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-[#4c392c] leading-none">lyli's onedoorful land!</div>
+            <div class="font-pixel text-[10px] text-[#6d8d4c] mt-0.5">bbnexdo picnic meadow</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Right Replay Intro / Character Quick-Guide Button -->
+      <div class="absolute top-3 right-3 sm:top-5 sm:right-5 flex items-center gap-2 pointer-events-auto">
+        <button
+          id="replay-intro-btn"
+          title="Replay Welcome Intro"
+          class="ds-btn rounded-full bg-[#fffdf7]/95 px-3 py-1.5 text-xs font-semibold text-[#594436] hover:bg-[#fff3d1] cursor-pointer flex items-center gap-1"
+        >
+          <span>↺</span>
+          <span class="hidden sm:inline">intro</span>
+        </button>
+      </div>
+
+      <!-- Cute Floating Hint Banner encouraging users to click the BBNEXDO characters -->
+      <div
+        id="hint-banner"
+        class="absolute bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md pointer-events-auto transition-all duration-300"
+      >
+        <div class="rounded-full bg-[#fffdf6]/95 px-4 py-2.5 ds-card flex items-center justify-center gap-2 text-center">
+          <span class="animate-bob-arrow text-sm sm:text-base">👆</span>
+          <p class="text-xs sm:text-sm font-semibold text-[#594436]">
+            tap any <span class="text-[#5e8b3e] font-bold">bbnexdo</span> friend in the garden! <span class="text-[11px] font-normal text-[#7a6252]">(drag to look around)</span>
+          </p>
+          <span class="font-pixel text-xs text-[#e07a5f]">✿</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CHARACTER POPUP CARD (MODAL) ==================== -->
+    <div
+      id="character-modal-backdrop"
+      class="hidden fixed inset-0 z-40 items-end sm:items-center justify-center p-4 bg-black/15 backdrop-blur-[1px]"
+    >
+      <div
+        id="character-modal"
+        class="relative w-full max-w-md rounded-3xl p-5 sm:p-6 ds-card gingham-red modal-enter"
+      >
+        <!-- Close Button -->
+        <button
+          id="close-modal-btn"
+          aria-label="Close popup"
+          class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-[#ff8c7a] text-white font-bold text-base ds-btn flex items-center justify-center hover:bg-[#ff735c] cursor-pointer"
+        >
+          ✕
+        </button>
+
+        <!-- Header with Character Badge & Name -->
+        <div class="flex items-center gap-3 mb-3">
+          <div
+            id="modal-avatar-box"
+            class="w-14 h-14 rounded-2xl bg-white/90 border-2 border-[#594436] flex items-center justify-center shrink-0 shadow-inner overflow-hidden"
+          >
+            <canvas id="modal-avatar-canvas" width="64" height="64" class="w-12 h-12"></canvas>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span
+                id="modal-char-name"
+                class="font-pixel text-sm sm:text-base font-bold text-[#4c392c] tracking-wide"
+              >
+                MYNGMYNG
+              </span>
+              <span
+                id="modal-char-tag"
+                class="rounded-full bg-white/90 border border-[#594436]/40 px-2 py-0.5 text-[11px] font-semibold text-[#6b5344]"
+              >
+                wolf
+              </span>
+            </div>
+            <p id="modal-subtitle" class="text-sm sm:text-base font-bold text-[#4c392c] mt-0.5">
+              my study websties𓂃⋆.˚
+            </p>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="border-t-2 border-dashed border-[#594436]/25 my-3"></div>
+
+        <!-- Dynamic Content Body (Links for MYNGMYNG, CATBBI, DALRING; Quotes for HAN TATPUNG, 312, WOONBABY) -->
+        <div id="modal-content" class="space-y-2.5"></div>
+
+        <!-- Footer cute message -->
+        <div class="mt-4 pt-2 flex items-center justify-between text-[11px] font-pixel text-[#7a6252]">
+          <span id="modal-footer-note">⋆.˚ smiling just for you!</span>
+          <button
+            id="modal-done-btn"
+            class="underline hover:text-[#4c392c] cursor-pointer"
+          >
+            back to meadow ➔
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * LYLI'S ONEDOORFUL LAND! (3D Animal Crossing / DS Rolling-World Edition)
+     * Real-time Three.js low-poly 3D picnic planet with pixelated DS grass,
+     * 3D daisies, gingham picnic blankets & props, custom 3D BBNEXDO models,
+     * bouncy 3D waddling, and front-facing happy smile + camera focus on click.
+     */
+
+    // =========================================================================
+    // 1. CHARACTER DATA (Exact links & cozy motivational quotes)
+    // =========================================================================
+    const CHARACTERS_CONFIG = [
+      {
+        id: 'myngmyng',
+        name: 'MYNGMYNG',
+        species: 'wolf • jaehyun',
+        ginghamClass: 'gingham-grey',
+        accentColor: '#8d8b96',
+        badgeBg: '#e8e7ec',
+        title: 'my study websties𓂃⋆.˚',
+        type: 'links',
+        links: [
+          { label: 'bnd', url: 'https://study-boynextdoor.netlify.app/', icon: '🚪', desc: 'boynextdoor study timer' },
+          { label: 'tws', url: 'https://study-tws.netlify.app/', icon: '🫧', desc: 'tws study space' },
+          { label: 'enhypen', url: 'https://enhypen-study.netlify.app/', icon: '🦇', desc: 'enhypen study zone' },
+          { label: 'illit', url: 'https://study-illit.netlify.app/', icon: '🎀', desc: 'illit study corner' }
+        ],
+        footerNote: 'howling good luck on your studies!'
+      },
+      {
+        id: 'catbbi',
+        name: 'CATBBI',
+        species: 'cat • sungho',
+        ginghamClass: 'gingham-apricot',
+        accentColor: '#e69354',
+        badgeBg: '#ffeedf',
+        title: 'bnd birthday website ──★ ˙ !!',
+        type: 'links',
+        links: [
+          {
+            label: 'open bnd birthday website',
+            url: 'https://bnd-bday.netlify.app',
+            icon: '🎂',
+            desc: 'celebrate onedoor & boynextdoor birthdays!'
+          }
+        ],
+        footerNote: 'meow! party time through the door!'
+      },
+      {
+        id: 'dalring',
+        name: 'DALRING',
+        species: 'otter • riwoo',
+        ginghamClass: 'gingham-brown',
+        accentColor: '#b37a56',
+        badgeBg: '#f6e7dc',
+        title: 'randoms  ࣪𖤐.ᐟ',
+        type: 'links',
+        links: [
+          {
+            label: 'bnd sweet dreams',
+            url: 'https://bnd-sweetdreams.netlify.app',
+            icon: '🌙',
+            desc: 'cozy sweet dreams corner ࣪𖤐.ᐟ'
+          }
+        ],
+        footerNote: 'found a shiny shell & sweet dreams!'
+      },
+      {
+        id: 'hantatpung',
+        name: 'HAN TATPUNG',
+        species: 'black cat • taesan',
+        ginghamClass: 'gingham-blue',
+        accentColor: '#5c8cb8',
+        badgeBg: '#e1effa',
+        title: 'cool cat words 🎸⋆.˚',
+        type: 'quotes',
+        quotes: [
+          "\"even on noisy days, keep your own rhythm—you're doing cooler than you think.\"",
+          "\"put on your favorite song, take a deep breath, and walk at your own pace.\"",
+          "\"every small step you take today becomes part of your best soundtrack.\""
+        ],
+        footerNote: 'stay chill & keep rocking!'
+      },
+      {
+        id: '312',
+        name: '312',
+        species: 'alien • leehan',
+        ginghamClass: 'gingham-green',
+        accentColor: '#69a85a',
+        badgeBg: '#e3f5de',
+        title: 'four-leaf clover note 🍀',
+        type: 'quotes',
+        quotes: [
+          "\"if life ever feels overwhelming, it's okay to melt into a puddle for a minute and rest!\"",
+          "\"here's a four-leaf clover from my planet—good luck is already swimming toward you.\"",
+          "\"you don't have to rush; even tiny sprouts grow into the prettiest flowers.\""
+        ],
+        footerNote: 'sending lucky alien sparkles!'
+      },
+      {
+        id: 'woonbaby',
+        name: 'WOONBABY',
+        species: 'snowman • woonhak',
+        ginghamClass: 'gingham-red',
+        accentColor: '#e06d5c',
+        badgeBg: '#ffe5e0',
+        title: 'warm snowman hug ♡',
+        type: 'quotes',
+        quotes: [
+          "\"you're sweeter than strawberry shortcake! don't forget to smile today ♡\"",
+          "\"no matter the weather, my heart is always cheering for you—you got this!\"",
+          "\"take a cozy picnic break whenever you're tired; you deserve all the happiness!\""
+        ],
+        footerNote: 'never melting, always cheering!'
+      }
+    ];
+
+    // =========================================================================
+    // 2. THREE.JS 3D ROLLING ANIMAL CROSSING / DS WORLD SETUP
+    // =========================================================================
+    const canvas = document.getElementById('garden-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.BasicShadowMap; // Crisp retro DS shadow edges!
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#bde5fb');
+    scene.fog = new THREE.FogExp2('#cdebfa', 0.011);
+
+    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 160);
+    const BASE_CAM_POS = new THREE.Vector3(0, 12.2, 19.5);
+    const BASE_CAM_LOOK = new THREE.Vector3(0, 0.6, 0.5);
+    camera.position.copy(BASE_CAM_POS);
+    camera.lookAt(BASE_CAM_LOOK);
+
+    // Warm DS Picnic Lighting
+    const hemiLight = new THREE.HemisphereLight('#ffffff', '#6ca346', 0.88);
+    hemiLight.position.set(0, 30, 0);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight('#fff8e6', 0.72);
+    dirLight.position.set(10, 24, 14);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 55;
+    const dShadow = 16;
+    dirLight.shadow.camera.left = -dShadow;
+    dirLight.shadow.camera.right = dShadow;
+    dirLight.shadow.camera.top = dShadow;
+    dirLight.shadow.camera.bottom = -dShadow;
+    dirLight.shadow.bias = -0.001;
+    scene.add(dirLight);
+
+    // =========================================================================
+    // 3. PIXEL-ART TEXTURE GENERATORS (NearestFilter for authentic DS look!)
+    // =========================================================================
+    function createPixelTexture(drawFn, size = 64, repeatX = 1, repeatY = 1) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      drawFn(g, size);
+      const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      if (repeatX > 1 || repeatY > 1) {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+      }
+      return tex;
+    }
+
+    // Chunky DS Pixel Grass Texture (matching the reference photos' exact grass grid!)
+    const grassTex = createPixelTexture((g, s) => {
+      const shades = ['#6ea847', '#76b34d', '#649d3f', '#7ebc53', '#69a243'];
+      const px = 4;
+      for (let y = 0; y < s; y += px) {
+        for (let x = 0; x < s; x += px) {
+          const hash = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453);
+          g.fillStyle = shades[Math.floor((hash % 1) * shades.length)];
+          g.fillRect(x, y, px, px);
+        }
+      }
+      g.fillStyle = '#578a36';
+      g.fillRect(8, 12, 4, 4);
+      g.fillRect(36, 28, 4, 4);
+      g.fillRect(20, 48, 4, 4);
+      g.fillRect(52, 8, 4, 4);
+      g.fillStyle = '#8cc761';
+      g.fillRect(12, 12, 4, 4);
+      g.fillRect(48, 40, 4, 4);
+    }, 64, 26, 26);
+
+    // Gingham Blanket Texture Generator
+    function createGinghamTexture(color1, color2) {
+      return createPixelTexture((g, s) => {
+        const cell = 8;
+        for (let y = 0; y < s; y += cell) {
+          for (let x = 0; x < s; x += cell) {
+            const rx = (x / cell) % 2;
+            const ry = (y / cell) % 2;
+            if (rx === 0 && ry === 0) g.fillStyle = color1;
+            else if (rx === 1 && ry === 1) g.fillStyle = color2;
+            else {
+              g.fillStyle = color1;
+              g.fillRect(x, y, cell, cell);
+              g.fillStyle = color2 + '88';
+            }
+            g.fillRect(x, y, cell, cell);
+          }
+        }
+      }, 64, 2, 2);
+    }
+
+    // 3D Pixel Daisy Texture (transparent background, crisp white petals & yellow center)
+    const daisyTex = createPixelTexture((g, s) => {
+      g.clearRect(0, 0, s, s);
+      // White petals
+      g.fillStyle = '#fffef8';
+      g.fillRect(12, 2, 8, 10);
+      g.fillRect(12, 20, 8, 10);
+      g.fillRect(2, 12, 10, 8);
+      g.fillRect(20, 12, 10, 8);
+      g.fillRect(6, 6, 6, 6);
+      g.fillRect(20, 6, 6, 6);
+      g.fillRect(6, 20, 6, 6);
+      g.fillRect(20, 20, 6, 6);
+      // Yellow center
+      g.fillStyle = '#f5c242';
+      g.fillRect(11, 11, 10, 10);
+      g.fillStyle = '#df9c20';
+      g.fillRect(14, 15, 6, 5);
+    }, 32);
+
+    // =========================================================================
+    // 4. ROLLING PLANET CURVATURE MATH & MEADOW TERRAIN
+    //    (Gives the iconic Animal Crossing / reference photo curved horizon!)
+    // =========================================================================
+    const PLANET_RADIUS = 34;
+
+    // Returns Y height of the curved rolling meadow at world (x, z)
+    function getTerrainY(x, z) {
+      const r2 = x * x + z * z;
+      const maxR2 = PLANET_RADIUS * PLANET_RADIUS * 0.92;
+      const clamped = Math.min(r2, maxR2);
+      return Math.sqrt(PLANET_RADIUS * PLANET_RADIUS - clamped) - PLANET_RADIUS;
+    }
+
+    // Returns outward surface normal on the curved meadow so blankets & daisies hug the hill!
+    function getTerrainNormal(x, z) {
+      const ySphere = getTerrainY(x, z) + PLANET_RADIUS;
+      return new THREE.Vector3(x, ySphere, z).normalize();
+    }
+
+    // Build Curved 3D Rolling Meadow Mesh
+    const groundGeo = new THREE.PlaneGeometry(54, 54, 48, 48);
+    groundGeo.rotateX(-Math.PI / 2);
+    const posAttr = groundGeo.attributes.position;
+    for (let i = 0; i < posAttr.count; i++) {
+      const vx = posAttr.getX(i);
+      const vz = posAttr.getZ(i);
+      posAttr.setY(i, getTerrainY(vx, vz));
+    }
+    groundGeo.computeVertexNormals();
+
+    const groundMat = new THREE.MeshLambertMaterial({ map: grassTex });
+    const groundMesh = new THREE.Mesh(groundGeo, groundMat);
+    groundMesh.receiveShadow = true;
+    scene.add(groundMesh);
+
+    // Soft fluffy 3D clouds drifting in the sky behind the curved hill
+    const cloudsGroup = new THREE.Group();
+    scene.add(cloudsGroup);
+    const cloudMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
+    const cloudConfigs = [
+      { x: -16, y: 5.5, z: -20, s: 1.2 },
+      { x: 14, y: 6.2, z: -22, s: 1.0 },
+      { x: -2, y: 7.4, z: -24, s: 1.35 },
+      { x: 24, y: 4.8, z: -18, s: 0.9 }
+    ];
+    cloudConfigs.forEach((cc) => {
+      const cg = new THREE.Group();
+      const b1 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.1, 1.6), cloudMat);
+      const b2 = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.5, 1.4), cloudMat);
+      b2.position.set(0.3, 0.55, 0);
+      cg.add(b1, b2);
+      cg.position.set(cc.x, cc.y, cc.z);
+      cg.scale.setScalar(cc.s);
+      cloudsGroup.add(cg);
+    });
+
+    // Scatter 3D Pixel Daisies across the curved meadow (hugging terrain curvature!)
+    const daisyGeo = new THREE.PlaneGeometry(0.95, 0.95);
+    daisyGeo.rotateX(-Math.PI / 2);
+    const daisyMat = new THREE.MeshBasicMaterial({
+      map: daisyTex,
+      transparent: true,
+      alphaTest: 0.3,
+      side: THREE.DoubleSide
+    });
+
+    const daisyMeshes = [];
+    for (let i = 0; i < 95; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 1.6 + Math.sqrt(Math.random()) * 17.5;
+      const dx = Math.cos(angle) * dist;
+      const dz = Math.sin(angle) * dist;
+      const dy = getTerrainY(dx, dz) + 0.04;
+
+      const dm = new THREE.Mesh(daisyGeo, daisyMat);
+      dm.position.set(dx, dy, dz);
+      const norm = getTerrainNormal(dx, dz);
+      dm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), norm);
+      dm.rotateY(Math.random() * Math.PI * 2);
+      const sc = 0.8 + Math.random() * 0.45;
+      dm.scale.setScalar(sc);
+      scene.add(dm);
+      daisyMeshes.push({ mesh: dm, phase: Math.random() * Math.PI * 2, baseScale: sc });
+    }
+
+    // =========================================================================
+    // 5. 3D GINGHAM PICNIC BLANKETS & LOW-POLY PROPS (from Reference Photos!)
+    // =========================================================================
+    function addCurvedBlanket(cx, cz, w, d, c1, c2, rotY, propType) {
+      const bGeo = new THREE.PlaneGeometry(w, d, 8, 8);
+      bGeo.rotateX(-Math.PI / 2);
+      const bPos = bGeo.attributes.position;
+      const cosR = Math.cos(rotY);
+      const sinR = Math.sin(rotY);
+
+      for (let i = 0; i < bPos.count; i++) {
+        const lx = bPos.getX(i);
+        const lz = bPos.getZ(i);
+        const wx = cx + lx * cosR - lz * sinR;
+        const wz = cz + lx * sinR + lz * cosR;
+        bPos.setX(i, wx);
+        bPos.setZ(i, wz);
+        bPos.setY(i, getTerrainY(wx, wz) + 0.035);
+      }
+      bGeo.computeVertexNormals();
+
+      const bMat = new THREE.MeshLambertMaterial({ map: createGinghamTexture(c1, c2) });
+      const blanket = new THREE.Mesh(bGeo, bMat);
+      blanket.receiveShadow = true;
+      scene.add(blanket);
+
+      // Anchor group for cute low-poly 3D picnic props sitting on the blanket
+      const propGroup = new THREE.Group();
+      const baseY = getTerrainY(cx, cz) + 0.04;
+      propGroup.position.set(cx, baseY, cz);
+      const norm = getTerrainNormal(cx, cz);
+      propGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), norm);
+      propGroup.rotateY(rotY);
+      scene.add(propGroup);
+
+      if (propType === 'cake') {
+        // White plate + strawberry shortcake (Woonbaby's picnic!)
+        const plate = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.52, 0.42, 0.08, 10),
+          new THREE.MeshLambertMaterial({ color: '#ffffff' })
+        );
+        plate.position.set(-0.9, 0.05, 0.6);
+        propGroup.add(plate);
+
+        const sponge = new THREE.Mesh(
+          new THREE.BoxGeometry(0.55, 0.34, 0.55),
+          new THREE.MeshLambertMaterial({ color: '#f4d59c' })
+        );
+        sponge.position.set(-0.9, 0.24, 0.6);
+        sponge.castShadow = true;
+        propGroup.add(sponge);
+
+        const cream = new THREE.Mesh(
+          new THREE.BoxGeometry(0.58, 0.12, 0.58),
+          new THREE.MeshLambertMaterial({ color: '#fff9eb' })
+        );
+        cream.position.set(-0.9, 0.44, 0.6);
+        propGroup.add(cream);
+
+        const berry = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.15, 0),
+          new THREE.MeshLambertMaterial({ color: '#e64949' })
+        );
+        berry.position.set(-0.9, 0.58, 0.6);
+        propGroup.add(berry);
+      } else if (propType === 'onigiri') {
+        // Wooden bento box + 2 white onigiri + white MP3 player (Myngmyng's picnic!)
+        const bento = new THREE.Mesh(
+          new THREE.BoxGeometry(0.75, 0.24, 0.95),
+          new THREE.MeshLambertMaterial({ color: '#8f603e' })
+        );
+        bento.position.set(-0.95, 0.12, 0.3);
+        bento.castShadow = true;
+        propGroup.add(bento);
+
+        [-0.22, 0.22].forEach((oz) => {
+          const rice = new THREE.Mesh(
+            new THREE.ConeGeometry(0.24, 0.32, 4),
+            new THREE.MeshLambertMaterial({ color: '#ffffff' })
+          );
+          rice.position.set(-0.95, 0.34, 0.3 + oz);
+          propGroup.add(rice);
+        });
+
+        const mp3 = new THREE.Mesh(
+          new THREE.BoxGeometry(0.38, 0.1, 0.56),
+          new THREE.MeshLambertMaterial({ color: '#f1f3f5' })
+        );
+        mp3.position.set(0.85, 0.06, 0.75);
+        mp3.rotation.y = 0.25;
+        propGroup.add(mp3);
+      } else if (propType === 'camera') {
+        // Paper bag with 2 baguettes + green apple (Dalring's picnic!)
+        const bag = new THREE.Mesh(
+          new THREE.BoxGeometry(0.56, 0.52, 0.44),
+          new THREE.MeshLambertMaterial({ color: '#c89e72' })
+        );
+        bag.position.set(-0.95, 0.26, 0.4);
+        bag.castShadow = true;
+        propGroup.add(bag);
+
+        [-0.12, 0.12].forEach((bx) => {
+          const bread = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.11, 0.11, 0.65, 7),
+            new THREE.MeshLambertMaterial({ color: '#9c6b3b' })
+          );
+          bread.position.set(-0.95 + bx, 0.56, 0.4);
+          bread.rotation.z = 0.12;
+          propGroup.add(bread);
+        });
+
+        const apple = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.2, 0),
+          new THREE.MeshLambertMaterial({ color: '#82c95b' })
+        );
+        apple.position.set(-0.42, 0.2, 0.75);
+        propGroup.add(apple);
+      } else if (propType === 'guitar') {
+        // Retro boombox + red electric guitar (Han Tatpung's picnic!)
+        const radio = new THREE.Mesh(
+          new THREE.BoxGeometry(0.85, 0.46, 0.36),
+          new THREE.MeshLambertMaterial({ color: '#dee2e6' })
+        );
+        radio.position.set(-1.1, 0.23, -0.4);
+        radio.castShadow = true;
+        propGroup.add(radio);
+
+        const guitarBody = new THREE.Mesh(
+          new THREE.BoxGeometry(0.62, 0.14, 0.82),
+          new THREE.MeshLambertMaterial({ color: '#d94848' })
+        );
+        guitarBody.position.set(0.65, 0.08, 0.65);
+        guitarBody.rotation.y = -0.4;
+        guitarBody.castShadow = true;
+        propGroup.add(guitarBody);
+
+        const neck = new THREE.Mesh(
+          new THREE.BoxGeometry(0.14, 0.1, 0.85),
+          new THREE.MeshLambertMaterial({ color: '#8d6e63' })
+        );
+        neck.position.set(0.95, 0.09, -0.02);
+        neck.rotation.y = -0.4;
+        propGroup.add(neck);
+      } else if (propType === 'clover') {
+        // Woven straw hat + white clover envelope (312's picnic!)
+        const brim = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.55, 0.58, 0.06, 10),
+          new THREE.MeshLambertMaterial({ color: '#d4b483' })
+        );
+        brim.position.set(-0.85, 0.04, 0.45);
+        propGroup.add(brim);
+        const crown = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.32, 0.36, 0.26, 10),
+          new THREE.MeshLambertMaterial({ color: '#c4a16e' })
+        );
+        crown.position.set(-0.85, 0.18, 0.45);
+        propGroup.add(crown);
+
+        const letter = new THREE.Mesh(
+          new THREE.BoxGeometry(0.52, 0.04, 0.36),
+          new THREE.MeshLambertMaterial({ color: '#ffffff' })
+        );
+        letter.position.set(0.75, 0.03, 0.65);
+        letter.rotation.y = 0.3;
+        propGroup.add(letter);
+      } else if (propType === 'coffee') {
+        // Sandwich tray + latte mug (Catbbi's picnic!)
+        const tray = new THREE.Mesh(
+          new THREE.BoxGeometry(0.65, 0.08, 0.55),
+          new THREE.MeshLambertMaterial({ color: '#7f5539' })
+        );
+        tray.position.set(-0.9, 0.04, 0.5);
+        propGroup.add(tray);
+
+        const mug = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.2, 0.17, 0.3, 8),
+          new THREE.MeshLambertMaterial({ color: '#ffffff' })
+        );
+        mug.position.set(0.85, 0.15, 0.55);
+        mug.castShadow = true;
+        propGroup.add(mug);
+      }
+    }
+
+    // Place the 6 themed picnic blankets across the curved meadow!
+    addCurvedBlanket(-5.8, -3.2, 3.2, 2.7, '#faf7f2', '#9a9a9e', 0.15, 'onigiri');  // MYNGMYNG grey blanket
+    addCurvedBlanket(5.8, -3.0, 3.2, 2.7, '#faf7f2', '#eb8c6e', -0.18, 'coffee');  // CATBBI coral blanket
+    addCurvedBlanket(-6.2, 3.4, 3.2, 2.7, '#faf7f2', '#b88b6d', 0.22, 'camera');    // DALRING brown blanket
+    addCurvedBlanket(6.0, 3.5, 3.2, 2.7, '#faf7f2', '#85aed4', -0.2, 'guitar');     // HAN TATPUNG blue blanket
+    addCurvedBlanket(0.0, -4.8, 3.1, 2.6, '#faf7f2', '#87b575', 0.06, 'clover');    // 312 green blanket
+    addCurvedBlanket(0.0, 4.6, 3.1, 2.6, '#faf7f2', '#e07a6c', -0.05, 'cake');      // WOONBABY red blanket
+
+    // =========================================================================
+    // 5B. EXTRA ANIMAL CROSSING / DS GARDEN DECORATIONS
+    //     (Rounded AC trees, picket fences, stepping stones, toadstools,
+    //      colorful wildflowers, wooden signpost & fluttering butterflies!)
+    // =========================================================================
+    const decorGroup = new THREE.Group();
+    scene.add(decorGroup);
+
+    // Helper to orient any decoration cleanly to the curved rolling hill
+    function placeOnMeadow(obj, x, z, yOffset = 0, rotY = 0) {
+      obj.position.set(x, getTerrainY(x, z) + yOffset, z);
+      const norm = getTerrainNormal(x, z);
+      obj.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), norm);
+      if (rotY !== 0) obj.rotateY(rotY);
+      decorGroup.add(obj);
+      return obj;
+    }
+
+    // 1. Cute Rounded Animal Crossing Low-Poly Trees along the outer hill perimeter
+    const trunkMat = new THREE.MeshLambertMaterial({ color: '#8c5e3c' });
+    const leafDarkMat = new THREE.MeshLambertMaterial({ color: '#559438' });
+    const leafMidMat = new THREE.MeshLambertMaterial({ color: '#68ad44' });
+    const leafTopMat = new THREE.MeshLambertMaterial({ color: '#7ec456' });
+    const fruitPeachMat = new THREE.MeshLambertMaterial({ color: '#ff9b85' });
+
+    function addAnimalCrossingTree(tx, tz, scale = 1.0, hasFruit = false) {
+      const tree = new THREE.Group();
+
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 1.85, 8), trunkMat);
+      trunk.position.y = 0.92;
+      trunk.castShadow = true;
+      tree.add(trunk);
+
+      // Classic 3-tier rounded Animal Crossing foliage puffs
+      const puff1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.38, 1), leafDarkMat);
+      puff1.position.set(0, 2.35, 0);
+      puff1.scale.set(1.12, 0.92, 1.12);
+      puff1.castShadow = true;
+      tree.add(puff1);
+
+      const puff2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.08, 1), leafMidMat);
+      puff2.position.set(0, 3.15, 0.05);
+      puff2.scale.set(1.08, 0.9, 1.08);
+      puff2.castShadow = true;
+      tree.add(puff2);
+
+      const puff3 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 1), leafTopMat);
+      puff3.position.set(0, 3.82, 0);
+      puff3.castShadow = true;
+      tree.add(puff3);
+
+      if (hasFruit) {
+        [
+          [-0.95, 2.25, 0.72],
+          [0.92, 2.4, 0.68],
+          [0.12, 2.15, 1.15]
+        ].forEach(([fx, fy, fz]) => {
+          const fruit = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), fruitPeachMat);
+          fruit.position.set(fx, fy, fz);
+          tree.add(fruit);
+        });
+      }
+
+      tree.scale.setScalar(scale);
+      placeOnMeadow(tree, tx, tz, -0.05, Math.random() * Math.PI * 2);
+    }
+
+    // Perimeter trees framing the meadow without blocking the center picnic view
+    addAnimalCrossingTree(-10.6, -7.8, 1.15, true);
+    addAnimalCrossingTree(10.8, -7.5, 1.1, false);
+    addAnimalCrossingTree(-11.8, 0.4, 1.05, false);
+    addAnimalCrossingTree(11.6, 0.8, 1.12, true);
+    addAnimalCrossingTree(-10.2, 8.2, 0.95, false);
+    addAnimalCrossingTree(10.4, 8.0, 0.98, false);
+    addAnimalCrossingTree(-4.8, -10.5, 1.18, false);
+    addAnimalCrossingTree(5.2, -10.3, 1.14, true);
+
+    // 2. Cozy Cream-White Wooden Garden Picket Fences along the back & side ridges
+    const fenceMat = new THREE.MeshLambertMaterial({ color: '#f7f1e3' });
+    function addFenceSegment(fx, fz, rotY) {
+      const seg = new THREE.Group();
+      const postL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.95, 0.18), fenceMat);
+      postL.position.set(-0.7, 0.47, 0);
+      postL.castShadow = true;
+      const postM = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.88, 0.16), fenceMat);
+      postM.position.set(0, 0.44, 0);
+      postM.castShadow = true;
+      const postR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.95, 0.18), fenceMat);
+      postR.position.set(0.7, 0.47, 0);
+      postR.castShadow = true;
+
+      const railTop = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.12, 0.1), fenceMat);
+      railTop.position.set(0, 0.68, 0);
+      const railBot = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.12, 0.1), fenceMat);
+      railBot.position.set(0, 0.32, 0);
+
+      seg.add(postL, postM, postR, railTop, railBot);
+      placeOnMeadow(seg, fx, fz, -0.02, rotY);
+    }
+
+    addFenceSegment(-2.4, -8.8, 0.14);
+    addFenceSegment(-0.8, -9.0, 0.04);
+    addFenceSegment(0.8, -9.0, -0.04);
+    addFenceSegment(2.4, -8.8, -0.14);
+    addFenceSegment(-9.2, -4.4, 1.25);
+    addFenceSegment(9.2, -4.2, -1.25);
+
+    // 3. Cute Winding Stone Stepping-Stone Path connecting the picnic blankets
+    const stoneColors = ['#dcd8ce', '#cfc9bc', '#e5e1d8'];
+    const steppingStones = [
+      [-3.4, -2.5, 0.55], [-2.1, -1.6, 0.48], [-0.9, -0.7, 0.58],
+      [0.3, 0.2, 0.52], [1.6, 1.1, 0.46], [2.9, 2.0, 0.56],
+      [-2.3, 1.2, 0.5], [-3.6, 2.1, 0.45],
+      [1.8, -1.3, 0.52], [3.2, -2.1, 0.47],
+      [-0.2, -2.6, 0.48], [0.1, 2.3, 0.5]
+    ];
+    steppingStones.forEach(([sx, sz, sr], idx) => {
+      const stone = new THREE.Mesh(
+        new THREE.CylinderGeometry(sr, sr * 1.08, 0.08, 7),
+        new THREE.MeshLambertMaterial({ color: stoneColors[idx % stoneColors.length] })
+      );
+      stone.receiveShadow = true;
+      placeOnMeadow(stone, sx, sz, 0.02, idx * 0.7);
+    });
+
+    // 4. Cute Red-and-White Polka-Dot Toadstool Mushrooms
+    const mushCapTex = createPixelTexture((g, s) => {
+      g.fillStyle = '#e85d4c';
+      g.fillRect(0, 0, s, s);
+      g.fillStyle = '#fffdf8';
+      g.fillRect(8, 10, 10, 10);
+      g.fillRect(36, 14, 12, 12);
+      g.fillRect(20, 34, 12, 12);
+      g.fillRect(46, 40, 9, 9);
+      g.fillRect(6, 44, 8, 8);
+    }, 64);
+    const mushCapMat = new THREE.MeshLambertMaterial({ map: mushCapTex });
+    const mushStemMat = new THREE.MeshLambertMaterial({ color: '#fbf5e8' });
+
+    function addToadstoolCluster(mx, mz) {
+      const cluster = new THREE.Group();
+      [
+        { x: 0, z: 0, s: 1.0 },
+        { x: 0.36, z: 0.22, s: 0.68 }
+      ].forEach((m) => {
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * m.s, 0.16 * m.s, 0.34 * m.s, 7), mushStemMat);
+        stem.position.set(m.x, 0.17 * m.s, m.z);
+        stem.castShadow = true;
+        const cap = new THREE.Mesh(
+          new THREE.SphereGeometry(0.32 * m.s, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.56),
+          mushCapMat
+        );
+        cap.position.set(m.x, 0.31 * m.s, m.z);
+        cap.castShadow = true;
+        cluster.add(stem, cap);
+      });
+      placeOnMeadow(cluster, mx, mz, -0.01, Math.random() * Math.PI * 2);
+    }
+
+    addToadstoolCluster(-8.4, -6.2);
+    addToadstoolCluster(8.6, -5.8);
+    addToadstoolCluster(-8.8, 5.6);
+    addToadstoolCluster(8.5, 5.9);
+    addToadstoolCluster(-2.8, -7.2);
+    addToadstoolCluster(3.1, 7.1);
+
+    // 5. Colorful 3D Tulip & Wildflower Clusters (Pink, Sunny Yellow, Sky Blue)
+    const flowerStemMat = new THREE.MeshLambertMaterial({ color: '#5c9c3c' });
+    const petalPalette = ['#ff8fab', '#ffd166', '#8ecae6', '#ffb5a7'];
+    const flowerSpots = [
+      [-7.9, -1.0], [-8.2, 0.6], [7.9, -0.8], [8.3, 1.1],
+      [-3.5, -6.4], [3.6, -6.3], [-3.8, 6.5], [3.9, 6.3],
+      [-7.4, -5.1], [7.5, -4.9], [-7.6, 5.1], [7.4, 5.2],
+      [-1.5, 6.8], [1.6, 6.9], [-1.7, -6.9], [1.8, -6.8]
+    ];
+    flowerSpots.forEach(([fx, fz], idx) => {
+      const patch = new THREE.Group();
+      const petalMat = new THREE.MeshLambertMaterial({ color: petalPalette[idx % petalPalette.length] });
+      [
+        [-0.18, -0.12],
+        [0.18, -0.08],
+        [0.02, 0.18]
+      ].forEach(([ox, oz]) => {
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.28, 5), flowerStemMat);
+        stem.position.set(ox, 0.14, oz);
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.08, 0.18, 6), petalMat);
+        cup.position.set(ox, 0.31, oz);
+        patch.add(stem, cup);
+      });
+      placeOnMeadow(patch, fx, fz, -0.01, idx * 0.9);
+    });
+
+    // 6. Tiny Wooden Meadow Signpost ("ONEDOOR GARDEN")
+    const signGroup = new THREE.Group();
+    const signPost = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.25, 6), trunkMat);
+    signPost.position.y = 0.62;
+    signPost.castShadow = true;
+    signGroup.add(signPost);
+
+    const signTex = createPixelTexture((g) => {
+      g.fillStyle = '#e7c697';
+      g.fillRect(0, 0, 64, 64);
+      g.strokeStyle = '#7c5334';
+      g.lineWidth = 4;
+      g.strokeRect(2, 2, 60, 60);
+      g.fillStyle = '#593a24';
+      g.fillRect(10, 18, 44, 6);
+      g.fillRect(14, 32, 36, 5);
+      g.fillStyle = '#e86f5c';
+      g.fillRect(28, 44, 8, 7);
+    }, 64);
+    const signBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(1.15, 0.68, 0.12),
+      new THREE.MeshLambertMaterial({ map: signTex })
+    );
+    signBoard.position.set(0, 1.05, 0.04);
+    signBoard.castShadow = true;
+    signGroup.add(signBoard);
+    placeOnMeadow(signGroup, -3.4, 6.8, -0.02, 0.32);
+
+    // 7. Gentle Fluttering Butterflies drifting over the picnic garden
+    const butterflies = [];
+    const wingColors = ['#fff3b0', '#ffcad4', '#bde0fe'];
+    for (let i = 0; i < 6; i++) {
+      const bGroup = new THREE.Group();
+      const wMat = new THREE.MeshBasicMaterial({
+        color: wingColors[i % wingColors.length],
+        side: THREE.DoubleSide
+      });
+      const leftWing = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.28), wMat);
+      leftWing.position.x = -0.12;
+      const rightWing = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.28), wMat);
+      rightWing.position.x = 0.12;
+      bGroup.add(leftWing, rightWing);
+      scene.add(bGroup);
+
+      butterflies.push({
+        group: bGroup,
+        leftWing,
+        rightWing,
+        centerX: (Math.random() - 0.5) * 9,
+        centerZ: (Math.random() - 0.5) * 7,
+        radius: 1.4 + Math.random() * 1.6,
+        speed: 0.7 + Math.random() * 0.5,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // =========================================================================
+    // 6. LOW-POLY 3D BBNEXDO CHARACTER BUILDERS (With Dual Expressions!)
+    //    Each character has a normal face mesh AND a big happy smile face mesh
+    //    that activates when clicked while turning forward toward the camera!
+    // =========================================================================
+    function createFacePlane(drawNormalFn, drawHappyFn, w = 1.45, h = 1.1) {
+      const normalTex = createPixelTexture(drawNormalFn, 64);
+      const happyTex = createPixelTexture(drawHappyFn, 64);
+      const geo = new THREE.PlaneGeometry(w, h);
+      const normalMat = new THREE.MeshBasicMaterial({ map: normalTex, transparent: true, depthWrite: false });
+      const happyMat = new THREE.MeshBasicMaterial({ map: happyTex, transparent: true, depthWrite: false });
+      const mesh = new THREE.Mesh(geo, normalMat);
+      return { mesh, normalMat, happyMat };
+    }
+
+    function build3DBbnexdoCharacter(id) {
+      const root = new THREE.Group();
+      const bodyPivot = new THREE.Group();
+      root.add(bodyPivot);
+
+      let leftFoot, rightFoot, leftArm, rightArm, headGroup, faceCtrl;
+
+      const mat = (hex) => new THREE.MeshLambertMaterial({ color: hex });
+
+      if (id === 'myngmyng') {
+        // 1. MYNGMYNG (Wolf: Warm taupe fur, white snout/chest, star headphones)
+        const fur = mat('#c8bca7');
+        const white = mat('#f8f6f2');
+        const pink = mat('#efd2d0');
+        const dark = mat('#2b2623');
+        const grey = mat('#6c6e75');
+
+        // Body
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 0.95, 10), fur);
+        torso.position.y = 0.68;
+        torso.castShadow = true;
+        bodyPivot.add(torso);
+
+        // White chest bib
+        const chest = new THREE.Mesh(new THREE.SphereGeometry(0.46, 8, 8), white);
+        chest.position.set(0, 0.76, 0.42);
+        chest.scale.set(1, 1.1, 0.6);
+        bodyPivot.add(chest);
+
+        // Feet
+        leftFoot = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), white);
+        leftFoot.position.set(-0.32, 0.2, 0.12);
+        leftFoot.scale.set(1, 0.75, 1.25);
+        rightFoot = leftFoot.clone();
+        rightFoot.position.x = 0.32;
+        bodyPivot.add(leftFoot, rightFoot);
+
+        // Arms
+        leftArm = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), fur);
+        leftArm.position.set(-0.76, 0.82, 0.08);
+        leftArm.scale.set(0.85, 1.25, 0.85);
+        rightArm = leftArm.clone();
+        rightArm.position.x = 0.76;
+        bodyPivot.add(leftArm, rightArm);
+
+        // Head
+        headGroup = new THREE.Group();
+        headGroup.position.set(0, 1.72, 0);
+        bodyPivot.add(headGroup);
+
+        const headMesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 1), fur);
+        headMesh.scale.set(1.08, 0.94, 0.96);
+        headMesh.castShadow = true;
+        headGroup.add(headMesh);
+
+        // Fluffy cheek spikes
+        [-0.95, 0.95].forEach((sx) => {
+          const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.45, 4), fur);
+          tuft.position.set(sx, -0.15, 0.05);
+          tuft.rotation.z = sx < 0 ? 1.3 : -1.3;
+          headGroup.add(tuft);
+        });
+
+        // Pointy Wolf Ears + Pink Inner Ears
+        [-0.56, 0.56].forEach((ex) => {
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.78, 4), fur);
+          ear.position.set(ex, 0.96, 0);
+          ear.rotation.z = ex < 0 ? 0.22 : -0.22;
+          ear.castShadow = true;
+          headGroup.add(ear);
+
+          const inner = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.5, 4), pink);
+          inner.position.set(ex, 0.92, 0.12);
+          inner.rotation.z = ex < 0 ? 0.22 : -0.22;
+          headGroup.add(inner);
+        });
+
+        // 3D White Snout & Black Nose
+        const snout = new THREE.Mesh(new THREE.SphereGeometry(0.38, 8, 8), white);
+        snout.position.set(0, -0.22, 0.82);
+        snout.scale.set(1.15, 0.82, 0.85);
+        headGroup.add(snout);
+
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 8), dark);
+        nose.position.set(0, -0.1, 1.12);
+        nose.scale.set(1.2, 0.85, 0.8);
+        headGroup.add(nose);
+
+        // Star Headphones around neck/ears
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.06, 6, 16, Math.PI), dark);
+        band.position.set(0, -0.68, 0.35);
+        band.rotation.x = Math.PI * 0.85;
+        headGroup.add(band);
+
+        [-0.95, 0.95].forEach((hx) => {
+          const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.16, 10), grey);
+          cup.rotation.z = Math.PI / 2;
+          cup.position.set(hx, 0.45, 0.1);
+          headGroup.add(cup);
+        });
+
+        // Expressive Face Plane
+        faceCtrl = createFacePlane(
+          (g) => {
+            g.clearRect(0, 0, 64, 64);
+            // Eyebrows
+            g.fillStyle = '#2b2623';
+            g.fillRect(14, 14, 10, 4);
+            g.fillRect(40, 14, 10, 4);
+            // Big sparkly eyes
+            g.fillStyle = '#1b1816';
+            g.fillRect(15, 22, 11, 9);
+            g.fillRect(38, 22, 11, 9);
+            g.fillStyle = '#ffffff';
+            g.fillRect(17, 23, 4, 4);
+            g.fillRect(22, 27, 2, 2);
+            g.fillRect(40, 23, 4, 4);
+            g.fillRect(45, 27, 2, 2);
+            // Soft blush
+            g.fillStyle = 'rgba(242,132,130,0.45)';
+            g.fillRect(8, 32, 8, 4);
+            g.fillRect(48, 32, 8, 4);
+          },
+          (g) => {
+            g.clearRect(0, 0, 64, 64);
+            // Happy ^ ^ eyes
+            g.fillStyle = '#1b1816';
+            g.fillRect(14, 24, 4, 4);
+            g.fillRect(18, 20, 5, 4);
+            g.fillRect(23, 24, 4, 4);
+            g.fillRect(37, 24, 4, 4);
+            g.fillRect(41, 20, 5, 4);
+            g.fillRect(46, 24, 4, 4);
+            // Rosy cheeks
+            g.fillStyle = 'rgba(242,115,120,0.75)';
+            g.fillRect(8, 31, 9, 5);
+            g.fillRect(47, 31, 9, 5);
+          },
+          1.55,
+          1.15
+        );
+        faceCtrl.mesh.position.set(0, 0.08, 0.93);
+        headGroup.add(faceCtrl.mesh);
+      } else if (id === 'catbbi') {
+        // 2. CATBBI (Cream & Apricot Cat with Big Over-Ear Headphones)
+        const cream = mat('#fbf6ee');
+        const peach = mat('#f2b885');
+        const dark = mat('#2b2623');
+        const silver = mat('#aeb4bc');
+
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.68, 0.9, 10), cream);
+        torso.position.y = 0.66;
+        torso.castShadow = true;
+        bodyPivot.add(torso);
+
+        // Tail
+        const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.65, 6), peach);
+        tail.position.set(-0.45, 0.6, -0.58);
+        tail.rotation.set(-0.6, 0, 0.5);
+        bodyPivot.add(tail);
+
+        leftFoot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), peach);
+        leftFoot.position.set(-0.28, 0.19, 0.12);
+        leftFoot.scale.set(1, 0.75, 1.2);
+        rightFoot = leftFoot.clone();
+        rightFoot.position.x = 0.28;
+        bodyPivot.add(leftFoot, rightFoot);
+
+        leftArm = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), peach);
+        leftArm.position.set(-0.72, 0.8, 0.08);
+        leftArm.scale.set(0.85, 1.2, 0.85);
+        rightArm = leftArm.clone();
+        rightArm.position.x = 0.72;
+        bodyPivot.add(leftArm, rightArm);
+
+        headGroup = new THREE.Group();
+        headGroup.position.set(0, 1.66, 0);
+        bodyPivot.add(headGroup);
+
+        const headMesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.92, 1), cream);
+        headMesh.scale.set(1.08, 0.94, 0.95);
+        headMesh.castShadow = true;
+        headGroup.add(headMesh);
+
+        // Apricot Cat Ears
+        [-0.58, 0.58].forEach((ex) => {
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.65, 4), peach);
+          ear.position.set(ex, 0.88, 0);
+          ear.rotation.z = ex < 0 ? 0.28 : -0.28;
+          ear.castShadow = true;
+          headGroup.add(ear);
+        });
+
+        // Big Over-Ear Headphones (from image 4!)
+        const headband = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.07, 6, 18, Math.PI), mat('#4a4e54'));
+        headband.position.set(0, 0.18, 0);
+        headGroup.add(headband);
+
+        [-1.04, 1.04].forEach((hx) => {
+          const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 10), silver);
+          pad.rotation.z = Math.PI / 2;
+          pad.position.set(hx, 0.05, 0);
+          headGroup.add(pad);
+        });
+
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), dark);
+        nose.position.set(0, -0.15, 0.92);
+        headGroup.add(nose);
+
+        faceCtrl = createFacePlane(
+          (g) => {
+            g.clearRect(0, 0, 64, 64);
+            // Apricot eye patch
+            g.fillStyle = '#f5cfa8';
+            g.fillRect(8, 16, 22, 22);
+            // Raised eyebrow
+            g.fillStyle = '#1f1b18';
+            g.fillRect(39, 13, 11, 3);
+            // Big round cat eyes
+            g.fillRect(13, 20, 12, 14);
+            g.fillRect(39, 20, 12, 14);
+            g.fillStyle = '#ffffff';
+            g.fillRect(15, 22, 4, 4);
+            g.fillRect(41, 22, 4, 4);
+            // Whiskers & smile
+            g.fillStyle = '#1f1b18';
+            g.fillRect(2, 32, 10, 2);
+            g.fillRect(2, 37, 10, 2);
+            g.fillRect(52, 32, 10, 2);
+            g.fillRect(52, 37, 10, 2);
+            g.fillRect(25, 42, 6, 3);
+            g.fillRect(33, 42, 6, 3);
+          },
+          (g) => {
+            g.clearRect(0, 0, 64, 64);
+            g.fillStyle = '#f5cfa8';
+            g.fillRect(8, 16, 22, 22);
+            // Happy ^ ^ eyes
+            g.fillStyle = '#1f1b18';
+            g.fillRect(13, 25, 4, 4);
+            g.fillRect(17, 21, 5, 4);
+            g.fillRect(22, 25, 4, 4);
+            g.fillRect(38, 25, 4, 4);
+            g.fillRect(42, 21, 5, 4);
+            g.fillRect(47, 25, 4, 4);
+            // Rosy cheeks + open smile
+            g.fillStyle = 'rgba(242,120,120,0.65)';
+            g.fillRect(8, 33, 8, 4);
+            g.fillRect(48, 33, 8, 4);
+            g.fillStyle = '#f28482';
+            g.fillRect(26, 41, 12, 7);
+          },
+          1.55,
+          1.2
+        );
+        faceCtrl.mesh.position.set(0, -0.02, 0.91);
+        headGroup.add(faceCtrl.mesh);
+      } else if (id === 'dalring') {
+        // 3. DALRING (Otter: Brown fur, plaid beret + pink shell, red octagonal glasses)
+        const otter = mat('#c4a17b');
+        const cream = mat('#f5efe6');
+        const beretBrown = mat('#876048');
+        const dark = mat('#2b2420');
+
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.68, 0.9, 10), otter);
+        torso.position.y = 0.66;
+        torso.castShadow = true;
+        bodyPivot.add(torso);
+
+        const belly = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8), cream);
+        belly.position.set(0, 0.68, 0.44);
+        belly.scale.set(1, 1.05, 0.55);
+        bodyPivot.add(belly);
+
+        // Otter tail
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.75, 6), otter);
+        tail.position.set(0.45, 0.45, -0.58);
+        tail.rotation.set(-1.1, 0, -0.4);
+        bodyPivot.add(tail);
+
+        leftFoot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), otter);
+        leftFoot.position.set(-0.28, 0.19, 0.12);
+        leftFoot.scale.set(1, 0.75, 1.2);
+        rightFoot = leftFoot.clone();
+        rightFoot.position.x = 0.28;
+        bodyPivot.add(leftFoot, rightFoot);
+
+        leftArm = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), otter);
+        leftArm.position.set(-0.72, 0.8, 0.08);
+        leftArm.scale.set(0.85, 1.2, 0.85);
+        rightArm = leftArm.clone();
+        rightArm.position.x = 0.72;
+        bodyPivot.add(leftArm, rightArm);
+
+        headGroup = new THREE.Group();
+        headGroup.position.set(0, 1.66, 0);
+        bodyPivot.add(headGroup);
+
+        const headMesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.9, 1), otter);
+        headMesh.scale.set(1.06, 0.92, 0.95);
+        headMesh.castShadow = true;
+        headGroup.add(headMesh);
+
+        // Small round otter ears
+        [-0.78, 0.78].forEach((ex) => {
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), otter);
+          ear.position.set(ex, 0.56, 0);
+          headGroup.add(ear);
+        });
+
+        // Cute Beret + Pink Seashell Pin
+        const beret = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.62, 0.28, 10), beretBrown);
+        beret.position.set(0.14, 0.84, 0.02);
+        beret.rotation.z = -0.15;
+        beret.castShadow = true;
+        headGroup.add(beret);
+
+        const shell = new THREE.Mesh(new THREE.SphereGeometry(0.13, 6, 6), mat('#f7c1c8'));
+        shell.position.set(0.48, 0.85, 0.45);
+        headGroup.add(shell);
+
+        // White Muzzle & Nose
+        const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), cream);
+        muzzle.position.set(0, -0.22, 0.84);
+        muzzle.scale.set(1.2, 0.75, 0.75);
+        headGroup.add(muzzle);
+
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), dark);
+        nose.position.set(0, -0.12, 1.06);
+        headGroup.add(nose);
+
+        faceCtrl = createFacePlane(
+          (g) => {
+            g.clearRect(0, 0, 64, 64);
+            // Eyebrows
+            g.fillStyle = '#2b2420';
+            g.fillRect(15, 13, 9, 3);
+            g.fillRect(40, 13, 9, 3);
+            // Red Octagonal Glasses
+            g.strokeStyle = '#d94e47';
+            g.lineWidth = 4;
+            g.strokeRect(10, 19, 18, 14);
+            g.strokeRect(36, 19, 18, 14);
+            g.fillStyle = '#d94e47';
+            g.fillRect(28, 25, 8, 4);
+            // Eyes
+            g.fillStyle = '#1f1b18';
+            g.fillRect(16, 23, 7, 6);
+            g.fillRect(41, 23, 7, 6);
+            // Whiskers & cute pink tongue
+            g.fillRect(2, 36, 12, 2);
+            g.fillRect(2, 41, 12, 2);
+            g.fillRect(50, 36, 12, 2);
+            g.fillRect(50, 41, 12, 2);
+            g.fillStyle = '#f28482';
+            g.fillRect(28, 44, 8, 6);
+          },
+          (g) => {
+            g.clearRect(0, 0, 64, 64);
+            // Red Glasses
+            g.strokeStyle = '#d94e47';
+            g.lineWidth = 4;
+            g.strokeRect(10, 19, 18, 14);
+            g.strokeRect(36, 19, 18, 14);
+            g.fillStyle = '#d94e47';
+            g.fillRect(28, 25, 8, 4);
+            // Happy curved eyes
+            g.fillStyle = '#1f1b18';
+            g.fillRect(15, 25, 3, 3);
+            g.fillRect(18, 22, 4, 3);
+            g.fillRect(22, 25, 3, 3);
+            g.fillRect(39, 25, 3, 3);
+            g.fillRect(42, 22, 4, 3);
+            g.fillRect(46, 25, 3, 3);
+            // Big happy tongue smile
+            g.fillStyle = '#f28482';
+            g.fillRect(26, 43, 12, 8);
+          },
+          1.55,
+          1.15
+        );
+        faceCtrl.mesh.position.set(0, 0.04, 0.9);
+        headGroup.add(faceCtrl.mesh);
+      } else if (id === 'hantatpung') {
+        // 4. HAN TATPUNG (Charcoal Cat: Dark beanie, light-blue goggles, blue bandana)
+        const charcoal = mat('#686b70');
+        const beanieDark = mat('#383a3e');
+        const skyBlue = mat('#8ecae6');
+        const pink = mat('#f4a2b8');
+
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.66, 0.9, 10), charcoal);
+        torso.position.y = 0.66;
+        torso.castShadow = true;
+        bodyPivot.add(torso);
+
+        // Light blue bandana bib
+        const bib = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.55, 4), skyBlue);
+        bib.position.set(0, 0.85, 0.55);
+        bib.rotation.x = Math.PI;
+        bodyPivot.add(bib);
+
+        leftFoot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), charcoal);
+        leftFoot.position.set(-0.28, 0.19, 0.12);
+        leftFoot.scale.set(1, 0.75, 1.2);
+        rightFoot = leftFoot.clone();
+        rightFoot.position.x = 0.28;
+        bodyPivot.add(leftFoot, rightFoot);
+
+        leftArm = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), charcoal);
+        leftArm.position.set(-0.7, 0.8, 0.08);
+        leftArm.scale.set(0.85, 1.2, 0.85);
+        rightArm = leftArm.clone();
+        rightArm.position.x = 0.7;
+        bodyPivot.add(leftArm, rightArm);
+
+        headGroup = new THREE.Group();
+        headGroup.position.set(0, 1.66, 0);
+        bodyPivot.add(headGroup);
+
+        const headMesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.9, 1), charcoal);
+        headMesh.scale.set(1.06, 0.92, 0.95);
+        headMesh.castShadow = true;
+        headGroup.add(headMesh);
+
+        // Dark Beanie Cap
+        const beanie = new THREE.Mesh(
+          new THREE.SphereGeometry(0.93, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.48),
+          beanieDark
+        );
+        beanie.scale.set(1.06, 0.95, 0.96);
+        headGroup.add(beanie);
+
+        // Tall Cat Ears poking through beanie
+        [-0.54, 0.54].forEach((ex) => {
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.68, 4), charcoal);
+          ear.position.set(ex, 0.92, 0);
+          ear.rotation.z = ex < 0 ? 0.24 : -0.24;
+          ear.castShadow = true;
+          headGroup.add(ear);
+        });
+
+        // Light-Blue Goggles on Beanie
+        [-0.36, 0.36].forEach((gx) => {
+          const goggleFrame = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.28, 0.16), skyBlue);
+          goggleFrame.position.set(gx, 0.56, 0.78);
+          goggleFrame.rotation.x = -0.35;
+          headGroup.add(goggleFrame);
+
+          const lens = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.18, 0.18), mat('#1c1e21'));
+          lens.position.set(gx, 0.56, 0.79);
+          lens.rotation.x = -0.35;
+          headGroup.add(lens);
+        });
+
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), pink);
+        nose.position.set(0, -0.14, 0.9);
+        headGroup.add(nose);
+
+        faceCtrl = createFacePlane(
+          (g) => {
+            g.clearRect(0, 0, 64, 64);
+            // Cool half-lidded eyes with lashes
+            g.fillStyle = '#ffffff';
+            g.fillRect(13, 22, 12, 10);
+            g.fillRect(39, 22, 12, 10);
+            g.fillStyle = '#18191b';
+            g.fillRect(16, 22, 7, 9);
+            g.fillRect(41, 22, 7, 9);
+            // Cool upper lids + lashes
+            g.fillStyle = '#686b70';
+            g.fillRect(12, 18, 14, 6);
+            g.fillRect(38, 18, 14, 6);
+            g.fillStyle = '#18191b';
+            g.fillRect(12, 23, 14, 2);
+            g.fillRect(38, 23, 14, 2);
+            g.fillRect(10, 29, 4, 2);
+            g.fillRect(50, 29, 4, 2);
+            // Whiskers & cat mouth
+            g.fillRect(2, 34, 10, 2);
+            g.fillRect(52, 34, 10, 2);
+            g.fillRect(26, 42, 12, 3);
+          },
+          (g) => {
+            g.clearRect(0, 0, 64, 64);
+            // Bright happy ^ ^ eyes
+            g.fillStyle = '#ffffff';
+            g.fillRect(13, 25, 4, 4);
+            g.fillRect(17, 21, 5, 4);
+            g.fillRect(22, 25, 4, 4);
+            g.fillRect(38, 25, 4, 4);
+            g.fillRect(42, 21, 5, 4);
+            g.fillRect(47, 25, 4, 4);
+            g.fillStyle = 'rgba(244,162,184,0.7)';
+            g.fillRect(8, 32, 8, 4);
+            g.fillRect(48, 32, 8, 4);
+            g.fillStyle = '#f4978e';
+            g.fillRect(26, 41, 12, 7);
+          },
+          1.52,
+          1.15
+        );
+        faceCtrl.mesh.position.set(0, -0.02, 0.89);
+        headGroup.add(faceCtrl.mesh);
+      } else if (id === '312') {
+        // 5. 312 (Mint Green Alien: Two antennae, leafy bangs, brown polka bandana)
+        const mint = mat('#b9e6a1');
+        const leafGreen = mat('#89c46c');
+        const brown = mat('#99735a');
+
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.64, 0.88, 10), mint);
+        torso.position.y = 0.65;
+        torso.castShadow = true;
+        bodyPivot.add(torso);
+
+        // Brown bandana scarf
+        const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.12, 6, 12), brown);
+        scarf.rotation.x = Math.PI / 2;
+        scarf.position.y = 1.05;
+        bodyPivot.add(scarf);
+
+        leftFoot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), leafGreen);
+        leftFoot.position.set(-0.26, 0.19, 0.12);
+        leftFoot.scale.set(1, 0.75, 1.2);
+        rightFoot = leftFoot.clone();
+        rightFoot.position.x = 0.26;
+        bodyPivot.add(leftFoot, rightFoot);
+
+        leftArm = new THREE.Mesh(new THREE.SphereGeometry(0.19, 8, 8), mint);
+        leftArm.position.set(-0.68, 0.78, 0.08);
+        leftArm.scale.set(0.85, 1.2, 0.85);
+        rightArm = leftArm.clone();
+        rightArm.position.x = 0.68;
+        bodyPivot.add(leftArm, rightArm);
+
+        headGroup = new THREE.Group();
+        headGroup.position.set(0, 1.65, 0);
+        bodyPivot.add(headGroup);
+
+        const headMesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.88, 1), mint);
+        headMesh.scale.set(1.04, 0.94, 0.95);
+        headMesh.castShadow = true;
+        headGroup.add(headMesh);
+
+        // Leafy green bangs on forehead
+        [-0.25, 0, 0.25].forEach((bx, idx) => {
+          const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.42, 4), leafGreen);
+          leaf.position.set(bx, 0.68, 0.68);
+          leaf.rotation.x = Math.PI * 0.85;
+          leaf.rotation.z = (idx - 1) * 0.25;
+          headGroup.add(leaf);
+        });
+
+        // Two Alien Antennae with Bulbs
+        [-0.45, 0.45].forEach((ax) => {
+          const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.55, 6), leafGreen);
+          stalk.position.set(ax, 0.95, 0);
+          stalk.rotation.z = ax < 0 ? 0.3 : -0.3;
+          headGroup.add(stalk);
+
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), mint);
+          bulb.position.set(ax * 1.32, 1.24, 0);
+          bulb.castShadow = true;
+          headGroup.add(bulb);
+        });
+
+        faceCtrl = createFacePlane(
+          (g) => {
+            g.clearRect(0, 0, 64, 64);
+            // Big starry alien eyes
+            g.fillStyle = '#141614';
+            g.fillRect(13, 18, 13, 16);
+            g.fillRect(38, 18, 13, 16);
+            g.fillStyle = '#ffffff';
+            g.fillRect(15, 20, 5, 5);
+            g.fillRect(40, 20, 5, 5);
+            // Cute tiny smile
+            g.fillStyle = '#141614';
+            g.fillRect(27, 41, 10, 3);
+          },
+          (g) => {
+            g.clearRect(0, 0, 64, 64);
+            // Happy ^ ^ eyes
+            g.fillStyle = '#141614';
+            g.fillRect(13, 24, 4, 4);
+            g.fillRect(17, 20, 5, 4);
+            g.fillRect(22, 24, 4, 4);
+            g.fillRect(38, 24, 4, 4);
+            g.fillRect(42, 20, 5, 4);
+            g.fillRect(47, 24, 4, 4);
+            g.fillStyle = 'rgba(242,132,130,0.65)';
+            g.fillRect(8, 32, 8, 4);
+            g.fillRect(48, 32, 8, 4);
+            g.fillStyle = '#f28482';
+            g.fillRect(26, 40, 12, 7);
+          },
+          1.48,
+          1.15
+        );
+        faceCtrl.mesh.position.set(0, -0.02, 0.87);
+        headGroup.add(faceCtrl.mesh);
+      } else if (id === 'woonbaby') {
+        // 6. WOONBABY (Pure White Snowman: Clean white snowman head, red mittens, two red hearts)
+        const snow = mat('#ffffff');
+        const mittenRed = mat('#eb6b56');
+
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.66, 0.88, 10), snow);
+        torso.position.y = 0.65;
+        torso.castShadow = true;
+        bodyPivot.add(torso);
+
+        // Two Red Hearts on Belly (exact match to image 2!)
+        const bellyTex = createPixelTexture((g) => {
+          g.clearRect(0, 0, 32, 32);
+          g.fillStyle = '#eb5e49';
+          // Top heart
+          g.fillRect(11, 5, 4, 4);
+          g.fillRect(17, 5, 4, 4);
+          g.fillRect(10, 7, 12, 4);
+          g.fillRect(12, 11, 8, 3);
+          g.fillRect(14, 14, 4, 2);
+          // Bottom heart
+          g.fillRect(11, 18, 4, 4);
+          g.fillRect(17, 18, 4, 4);
+          g.fillRect(10, 20, 12, 4);
+          g.fillRect(12, 24, 8, 3);
+          g.fillRect(14, 27, 4, 2);
+        }, 32);
+        const bellyHeartPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.65, 0.65),
+          new THREE.MeshBasicMaterial({ map: bellyTex, transparent: true, depthWrite: false })
+        );
+        bellyHeartPlane.position.set(0, 0.68, 0.63);
+        bodyPivot.add(bellyHeartPlane);
+
+        leftFoot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), snow);
+        leftFoot.position.set(-0.26, 0.19, 0.12);
+        leftFoot.scale.set(1, 0.75, 1.2);
+        rightFoot = leftFoot.clone();
+        rightFoot.position.x = 0.26;
+        bodyPivot.add(leftFoot, rightFoot);
+
+        leftArm = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), mittenRed);
+        leftArm.position.set(-0.7, 0.78, 0.08);
+        rightArm = leftArm.clone();
+        rightArm.position.x = 0.7;
+        bodyPivot.add(leftArm, rightArm);
+
+        headGroup = new THREE.Group();
+        headGroup.position.set(0, 1.65, 0);
+        bodyPivot.add(headGroup);
+
+        // Clean Pure White Snowman Head (no red headscarf/flower!)
+        const snowmanHead = new THREE.Mesh(new THREE.DodecahedronGeometry(0.92, 1), snow);
+        snowmanHead.scale.set(1.06, 0.94, 0.94);
+        snowmanHead.castShadow = true;
+        headGroup.add(snowmanHead);
+
+        faceCtrl = createFacePlane(
+          (g) => {
+            g.clearRect(0, 0, 64, 64);
+            // Signature ^ ^ happy eyes
+            g.fillStyle = '#1f1b18';
+            g.fillRect(12, 23, 4, 4);
+            g.fillRect(16, 19, 5, 4);
+            g.fillRect(21, 23, 4, 4);
+            g.fillRect(39, 23, 4, 4);
+            g.fillRect(43, 19, 5, 4);
+            g.fillRect(48, 23, 4, 4);
+            // Happy smile
+            g.fillRect(23, 38, 18, 3);
+            g.fillRect(20, 35, 3, 3);
+            g.fillRect(41, 35, 3, 3);
+          },
+          (g) => {
+            g.clearRect(0, 0, 64, 64);
+            // Big joyful ^ ^ eyes + rosy cheeks + wide open grin
+            g.fillStyle = '#1f1b18';
+            g.fillRect(12, 23, 4, 4);
+            g.fillRect(16, 19, 5, 4);
+            g.fillRect(21, 23, 4, 4);
+            g.fillRect(39, 23, 4, 4);
+            g.fillRect(43, 19, 5, 4);
+            g.fillRect(48, 23, 4, 4);
+            g.fillStyle = 'rgba(242,120,120,0.7)';
+            g.fillRect(8, 29, 8, 4);
+            g.fillRect(48, 29, 8, 4);
+            g.fillStyle = '#f28482';
+            g.fillRect(22, 36, 20, 9);
+          },
+          1.45,
+          1.1
+        );
+        faceCtrl.mesh.position.set(0, -0.02, 0.89);
+        headGroup.add(faceCtrl.mesh);
+      }
+
+      // Soft ground ring highlight when hovered or clicked
+      const ringGeo = new THREE.RingGeometry(0.88, 1.12, 20);
+      ringGeo.rotateX(-Math.PI / 2);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: '#fff3a8',
+        transparent: true,
+        opacity: 0,
+        side: THREE.DoubleSide
+      });
+      const selectRing = new THREE.Mesh(ringGeo, ringMat);
+      selectRing.position.y = 0.05;
+      root.add(selectRing);
+
+      // Invisible larger hitbox sphere for super easy clicking/tapping on mobile & desktop
+      const hitMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1.45, 8, 8),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitMesh.position.y = 1.25;
+      hitMesh.userData.charId = id;
+      root.add(hitMesh);
+
+      return {
+        root,
+        bodyPivot,
+        leftFoot,
+        rightFoot,
+        leftArm,
+        rightArm,
+        headGroup,
+        faceCtrl,
+        selectRing,
+        hitMesh
+      };
+    }
+
+    // =========================================================================
+    // 7. SPAWN ALL 6 3D CHARACTERS & FLOATING HTML NAMETAG OVERLAYS
+    // =========================================================================
+    const hudContainer = document.getElementById('garden-hud');
+    const labelsLayer = document.createElement('div');
+    labelsLayer.className = 'pointer-events-none absolute inset-0 overflow-hidden';
+    hudContainer.appendChild(labelsLayer);
+
+    const startCoords = [
+      { x: -5.4, z: -2.8 }, // MYNGMYNG (well-spaced home territory)
+      { x: 5.4, z: -2.7 },  // CATBBI
+      { x: -5.6, z: 3.0 },  // DALRING
+      { x: 5.5, z: 3.1 },   // HAN TATPUNG
+      { x: 0.0, z: -4.2 },  // 312
+      { x: 0.0, z: 4.1 }    // WOONBABY
+    ];
+
+    const characters = CHARACTERS_CONFIG.map((cfg, idx) => {
+      const rig = build3DBbnexdoCharacter(cfg.id);
+      const pos = startCoords[idx];
+      rig.root.position.set(pos.x, getTerrainY(pos.x, pos.z), pos.z);
+      scene.add(rig.root);
+
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 0.018 + Math.random() * 0.01;
+
+      // Floating cute HTML pill nametag projected from 3D world position
+      const tagEl = document.createElement('button');
+      tagEl.type = 'button';
+      tagEl.className =
+        'pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#594436] bg-[#fffdf6]/92 px-2.5 py-0.5 font-pixel text-[10px] sm:text-[11px] font-bold text-[#4c392c] shadow-sm transition-colors hover:bg-[#fff3c4] cursor-pointer whitespace-nowrap';
+      tagEl.textContent = cfg.name;
+      labelsLayer.appendChild(tagEl);
+
+      const charState = {
+        ...cfg,
+        rig,
+        tagEl,
+        homeX: pos.x,
+        homeZ: pos.z,
+        x: pos.x,
+        z: pos.z,
+        vx: Math.cos(angle) * speed,
+        vz: Math.sin(angle) * speed,
+        rotY: Math.atan2(Math.cos(angle), Math.sin(angle)),
+        walkPhase: Math.random() * Math.PI * 2,
+        changeDirTimer: 100 + Math.floor(Math.random() * 140),
+        isHappy: false
+      };
+
+      tagEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (introDismissed) openCharacterModal(charState);
+      });
+
+      return charState;
+    });
+
+    const hitMeshes = characters.map((c) => c.rig.hitMesh);
+
+    // =========================================================================
+    // 8. MODAL PORTRAIT 2D PREVIEW & POPUP LOGIC (Exact Links & Quotes!)
+    // =========================================================================
+    const modalBackdrop = document.getElementById('character-modal-backdrop');
+    const modalBox = document.getElementById('character-modal');
+    const modalAvatarCanvas = document.getElementById('modal-avatar-canvas');
+    const modalAvatarCtx = modalAvatarCanvas.getContext('2d');
+    const modalCharName = document.getElementById('modal-char-name');
+    const modalCharTag = document.getElementById('modal-char-tag');
+    const modalSubtitle = document.getElementById('modal-subtitle');
+    const modalContent = document.getElementById('modal-content');
+    const modalFooterNote = document.getElementById('modal-footer-note');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const modalDoneBtn = document.getElementById('modal-done-btn');
+
+    let selectedCharId = null;
+    let hoveredCharId = null;
+    let introDismissed = false;
+    let quoteIndices = { hantatpung: 0, '312': 0, woonbaby: 0 };
+
+    // Crisp cute pixel portrait for inside the popup card badge
+    function drawModalPortrait(ctx, id) {
+      ctx.clearRect(0, 0, 64, 64);
+      ctx.save();
+      ctx.translate(32, 34);
+      const colors = {
+        myngmyng: { main: '#c8bca7', sub: '#f8f6f2', acc: '#6c6e75' },
+        catbbi: { main: '#fbf6ee', sub: '#f2b885', acc: '#4a4e54' },
+        dalring: { main: '#c4a17b', sub: '#876048', acc: '#d94e47' },
+        hantatpung: { main: '#686b70', sub: '#383a3e', acc: '#8ecae6' },
+        '312': { main: '#b9e6a1', sub: '#89c46c', acc: '#99735a' },
+        woonbaby: { main: '#ffffff', sub: '#e56855', acc: '#e8a5c8' }
+      }[id];
+
+      // Ears / Accessories
+      ctx.fillStyle = colors.sub;
+      if (id === 'myngmyng' || id === 'catbbi' || id === 'hantatpung') {
+        ctx.beginPath();
+        ctx.moveTo(-18, -8);
+        ctx.lineTo(-14, -26);
+        ctx.lineTo(-4, -14);
+        ctx.moveTo(18, -8);
+        ctx.lineTo(14, -26);
+        ctx.lineTo(4, -14);
+        ctx.fill();
+      } else if (id === '312') {
+        ctx.fillRect(-12, -26, 4, 10);
+        ctx.fillRect(8, -26, 4, 10);
+        ctx.beginPath();
+        ctx.arc(-10, -27, 4.5, 0, Math.PI * 2);
+        ctx.arc(10, -27, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Head base
+      ctx.fillStyle = colors.main;
+      ctx.beginPath();
+      ctx.ellipse(0, -2, 20, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Happy ^ ^ smiling eyes
+      ctx.strokeStyle = '#1f1b18';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-11, -3);
+      ctx.lineTo(-8, -7);
+      ctx.lineTo(-5, -3);
+      ctx.moveTo(5, -3);
+      ctx.lineTo(8, -7);
+      ctx.lineTo(11, -3);
+      ctx.stroke();
+
+      // Rosy cheeks & big happy smile
+      ctx.fillStyle = 'rgba(242, 120, 120, 0.6)';
+      ctx.beginPath();
+      ctx.ellipse(-12, 2, 3.5, 2, 0, 0, Math.PI * 2);
+      ctx.ellipse(12, 2, 3.5, 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f28482';
+      ctx.beginPath();
+      ctx.arc(0, 3, 5.5, 0, Math.PI);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function openCharacterModal(charObj) {
+      selectedCharId = charObj.id;
+
+      // Switch clicked character to happy front-facing expression!
+      characters.forEach((c) => {
+        const active = c.id === charObj.id;
+        c.isHappy = active;
+        c.rig.faceCtrl.mesh.material = active ? c.rig.faceCtrl.happyMat : c.rig.faceCtrl.normalMat;
+        c.tagEl.textContent = active ? `♥ ${c.name} ♥` : c.name;
+        c.tagEl.style.backgroundColor = active ? '#fff3c4' : 'rgba(255, 253, 246, 0.92)';
+      });
+
+      modalBox.className = `relative w-full max-w-md rounded-3xl p-5 sm:p-6 ds-card modal-enter ${charObj.ginghamClass}`;
+      drawModalPortrait(modalAvatarCtx, charObj.id);
+
+      modalCharName.textContent = charObj.name;
+      modalCharTag.textContent = charObj.species;
+      modalSubtitle.textContent = charObj.title;
+      modalFooterNote.textContent = `⋆.˚ ${charObj.footerNote}`;
+
+      modalContent.innerHTML = '';
+
+      if (charObj.type === 'links') {
+        charObj.links.forEach((link) => {
+          const a = document.createElement('a');
+          a.href = link.url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className =
+            'ds-btn flex items-center justify-between w-full rounded-2xl bg-white/95 px-4 py-3 text-left hover:bg-[#fff9e2] group cursor-pointer';
+          a.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="text-xl shrink-0">${link.icon}</span>
+              <div class="min-w-0">
+                <div class="text-sm sm:text-base font-bold text-[#4c392c] group-hover:text-[#3d6b28] truncate">
+                  ${link.label}
+                </div>
+                <div class="text-xs text-[#7a6252] truncate">${link.desc}</div>
+              </div>
+            </div>
+            <span class="font-pixel text-xs text-[#594436] ml-2 shrink-0 group-hover:translate-x-0.5 transition-transform">
+              visit ↗
+            </span>
+          `;
+          modalContent.appendChild(a);
+        });
+      } else {
+        const qIdx = quoteIndices[charObj.id] || 0;
+        const quoteText = charObj.quotes[qIdx % charObj.quotes.length];
+
+        const quoteCard = document.createElement('div');
+        quoteCard.className =
+          'rounded-2xl bg-white/95 border-2 border-[#594436]/30 p-4 text-center shadow-inner';
+        quoteCard.innerHTML = `
+          <p id="active-quote-text" class="text-sm sm:text-base font-medium text-[#4c392c] leading-relaxed">
+            ${quoteText}
+          </p>
+        `;
+        modalContent.appendChild(quoteCard);
+
+        const nextQuoteBtn = document.createElement('button');
+        nextQuoteBtn.type = 'button';
+        nextQuoteBtn.className =
+          'ds-btn w-full rounded-2xl bg-white/95 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#594436] hover:bg-[#fff9e2] flex items-center justify-center gap-1.5 cursor-pointer';
+        nextQuoteBtn.innerHTML = `<span>✨</span><span>read another cozy note</span>`;
+        nextQuoteBtn.addEventListener('click', () => {
+          quoteIndices[charObj.id] = ((quoteIndices[charObj.id] || 0) + 1) % charObj.quotes.length;
+          const p = document.getElementById('active-quote-text');
+          if (p) {
+            p.textContent = charObj.quotes[quoteIndices[charObj.id]];
+          }
+        });
+        modalContent.appendChild(nextQuoteBtn);
+      }
+
+      modalBackdrop.classList.remove('hidden');
+      modalBackdrop.classList.add('flex');
+    }
+
+    function closeCharacterModal() {
+      selectedCharId = null;
+      characters.forEach((c) => {
+        c.isHappy = false;
+        c.rig.faceCtrl.mesh.material = c.rig.faceCtrl.normalMat;
+        c.tagEl.textContent = c.name;
+        c.tagEl.style.backgroundColor = 'rgba(255, 253, 246, 0.92)';
+      });
+      modalBackdrop.classList.add('hidden');
+      modalBackdrop.classList.remove('flex');
+    }
+
+    closeModalBtn.addEventListener('click', closeCharacterModal);
+    modalDoneBtn.addEventListener('click', closeCharacterModal);
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) closeCharacterModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && selectedCharId) closeCharacterModal();
+    });
+
+    // =========================================================================
+    // 9. RAYCASTING (CLICK / HOVER) & GENTLE 3D CAMERA ORBIT / PARALLAX
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+
+    let camYaw = 0;
+    let targetCamYaw = 0;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragMoved = false;
+
+    function updatePointerNDC(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function raycastCharacters(clientX, clientY) {
+      updatePointerNDC(clientX, clientY);
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(hitMeshes, false);
+      if (hits.length > 0) {
+        const hitId = hits[0].object.userData.charId;
+        return characters.find((c) => c.id === hitId) || null;
+      }
+      return null;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!introDismissed) return;
+      isDragging = true;
+      dragMoved = false;
+      dragStartX = e.clientX;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!introDismissed) return;
+      if (isDragging) {
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 5) dragMoved = true;
+        targetCamYaw = Math.max(-0.55, Math.min(0.55, targetCamYaw - dx * 0.0035));
+        dragStartX = e.clientX;
+      }
+
+      const hitChar = raycastCharacters(e.clientX, e.clientY);
+      hoveredCharId = hitChar ? hitChar.id : null;
+      canvas.style.cursor = hitChar ? 'pointer' : isDragging ? 'grabbing' : 'grab';
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!introDismissed) return;
+      const wasDrag = dragMoved;
+      isDragging = false;
+      if (!wasDrag) {
+        const hitChar = raycastCharacters(e.clientX, e.clientY);
+        if (hitChar) {
+          openCharacterModal(hitChar);
+        } else if (selectedCharId) {
+          closeCharacterModal();
+        }
+      }
+    });
+
+    // =========================================================================
+    // 10. PAGE 1 -> PAGE 2 SMOOTH FADE TRANSITION
+    // =========================================================================
+    const introOverlay = document.getElementById('intro-overlay');
+    const welcomeTitle = document.getElementById('welcome-title');
+    const gardenHud = document.getElementById('garden-hud');
+    const skipIntroBtn = document.getElementById('skip-intro-btn');
+    const replayIntroBtn = document.getElementById('replay-intro-btn');
+
+    let introTimer = null;
+
+    function enterGarden() {
+      if (introDismissed) return;
+      introDismissed = true;
+      if (introTimer) clearTimeout(introTimer);
+
+      welcomeTitle.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+      welcomeTitle.style.opacity = '0';
+      welcomeTitle.style.transform = 'translateY(-14px) scale(0.96)';
+
+      introOverlay.style.opacity = '0';
+      introOverlay.style.pointerEvents = 'none';
+
+      setTimeout(() => {
+        introOverlay.classList.add('hidden');
+        gardenHud.style.opacity = '1';
+      }, 850);
+    }
+
+    function replayIntro() {
+      closeCharacterModal();
+      introDismissed = false;
+      gardenHud.style.opacity = '0';
+
+      introOverlay.classList.remove('hidden');
+      introOverlay.style.pointerEvents = 'auto';
+      requestAnimationFrame(() => {
+        introOverlay.style.opacity = '1';
+        welcomeTitle.style.opacity = '1';
+        welcomeTitle.style.transform = 'translateY(0) scale(1)';
+      });
+
+      if (introTimer) clearTimeout(introTimer);
+      introTimer = setTimeout(enterGarden, 3200);
+    }
+
+    skipIntroBtn.addEventListener('click', enterGarden);
+    replayIntroBtn.addEventListener('click', replayIntro);
+    introTimer = setTimeout(enterGarden, 3200);
+
+    // =========================================================================
+    // 11. MAIN 3D ANIMATION LOOP & RESIZE HANDLER
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const tempProjVec = new THREE.Vector3();
+    let lastTime = performance.now();
+
+    function animate(now = performance.now()) {
+      const dt = Math.min((now - lastTime) / 16.6667, 2.5);
+      lastTime = now;
+      const t = now * 0.001;
+
+      // 1. Smoothly orbit camera when user drags
+      camYaw += (targetCamYaw - camYaw) * 0.1;
+      const camRadius = Math.hypot(BASE_CAM_POS.x, BASE_CAM_POS.z);
+      camera.position.x = Math.sin(camYaw) * camRadius;
+      camera.position.z = Math.cos(camYaw) * camRadius;
+      camera.position.y = BASE_CAM_POS.y;
+      camera.lookAt(BASE_CAM_LOOK);
+
+      // 2. Gently drift fluffy 3D clouds
+      cloudsGroup.children.forEach((cg, idx) => {
+        cg.position.x += (0.006 + idx * 0.0015) * dt;
+        if (cg.position.x > 28) cg.position.x = -28;
+      });
+
+      // 3. Subtle wind sway on 3D daisies & gentle flutter on butterflies
+      daisyMeshes.forEach((d) => {
+        const s = d.baseScale * (1 + Math.sin(t * 2.2 + d.phase) * 0.05);
+        d.mesh.scale.setScalar(s);
+      });
+
+      butterflies.forEach((b) => {
+        const ang = t * b.speed + b.phase;
+        const bx = b.centerX + Math.cos(ang) * b.radius;
+        const bz = b.centerZ + Math.sin(ang * 1.3) * b.radius;
+        const by = getTerrainY(bx, bz) + 1.35 + Math.sin(t * 3.2 + b.phase) * 0.35;
+        b.group.position.set(bx, by, bz);
+        b.group.rotation.y = Math.atan2(-Math.sin(ang) * b.speed, Math.cos(ang * 1.3) * 1.3 * b.speed);
+        const flap = Math.sin(t * 16 + b.phase) * 0.68;
+        b.leftWing.rotation.y = flap;
+        b.rightWing.rotation.y = -flap;
+      });
+
+      // 4. Update all 6 3D BBNEXDO Characters (with Home Territory + Anti-Overlap Separation!)
+      const MIN_SEPARATION = 2.75;
+      const HOME_RADIUS = 2.35;
+
+      characters.forEach((c) => {
+        const isSelected = selectedCharId === c.id;
+        const isHovered = hoveredCharId === c.id;
+
+        if (isSelected) {
+          // CLICKED: Stop walking, rotate smoothly in 3D to face straight toward the camera & smile!
+          c.walkPhase += 0.12 * dt;
+          const angleToCam = Math.atan2(camera.position.x - c.x, camera.position.z - c.z);
+          let diff = angleToCam - c.rotY;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          c.rotY += diff * 0.16;
+
+          // Joyful little bounce & waving arms!
+          c.rig.bodyPivot.position.y = Math.abs(Math.sin(c.walkPhase * 1.6)) * 0.22;
+          c.rig.bodyPivot.rotation.z = Math.sin(c.walkPhase * 1.4) * 0.06;
+          c.rig.leftFoot.position.z = 0.12;
+          c.rig.rightFoot.position.z = 0.12;
+          c.rig.leftArm.position.y = 0.96 + Math.sin(c.walkPhase * 2) * 0.08;
+          c.rig.rightArm.position.y = 0.96 - Math.sin(c.walkPhase * 2) * 0.08;
+          c.rig.selectRing.material.opacity = 0.85;
+          c.rig.selectRing.rotation.z += 0.03 * dt;
+        } else {
+          // WANDERING: Stroll happily around their own picnic zone without overlapping!
+          c.walkPhase += 0.15 * dt;
+          c.changeDirTimer -= dt;
+
+          const baseSpeed = 0.019;
+          if (c.changeDirTimer <= 0) {
+            c.changeDirTimer = 110 + Math.floor(Math.random() * 150);
+            const newAng = Math.random() * Math.PI * 2;
+            c.vx = Math.cos(newAng) * baseSpeed;
+            c.vz = Math.sin(newAng) * baseSpeed;
+          }
+
+          // Smooth steering away from nearby characters so they never collide or overlap
+          let steerX = 0;
+          let steerZ = 0;
+          characters.forEach((other) => {
+            if (other.id === c.id) return;
+            const dx = c.x - other.x;
+            const dz = c.z - other.z;
+            const dist = Math.hypot(dx, dz);
+            if (dist < MIN_SEPARATION && dist > 0.001) {
+              const push = ((MIN_SEPARATION - dist) / MIN_SEPARATION) * 0.014;
+              steerX += (dx / dist) * push;
+              steerZ += (dz / dist) * push;
+            }
+          });
+
+          // Softly guide character back toward their home picnic blanket if they wander far
+          const fromHomeX = c.homeX - c.x;
+          const fromHomeZ = c.homeZ - c.z;
+          const distHome = Math.hypot(fromHomeX, fromHomeZ);
+          if (distHome > HOME_RADIUS) {
+            const pull = ((distHome - HOME_RADIUS) / HOME_RADIUS) * 0.008;
+            steerX += (fromHomeX / distHome) * pull;
+            steerZ += (fromHomeZ / distHome) * pull;
+          }
+
+          c.vx += steerX * dt;
+          c.vz += steerZ * dt;
+
+          // Normalize walking speed so movement stays calm and smooth
+          const curSpeed = Math.hypot(c.vx, c.vz);
+          if (curSpeed > 0.0001) {
+            c.vx = (c.vx / curSpeed) * baseSpeed;
+            c.vz = (c.vz / curSpeed) * baseSpeed;
+          }
+
+          c.x += c.vx * dt;
+          c.z += c.vz * dt;
+
+          // Keep inside cozy picnic meadow bounds
+          const maxRadius = 7.4;
+          const distFromCenter = Math.hypot(c.x, c.z);
+          if (distFromCenter > maxRadius) {
+            c.x = (c.x / distFromCenter) * maxRadius;
+            c.z = (c.z / distFromCenter) * maxRadius;
+          }
+
+          const targetRot = Math.atan2(c.vx, c.vz);
+          let diff = targetRot - c.rotY;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          c.rotY += diff * 0.1;
+
+          // Bouncy Animal Crossing waddle cycle
+          c.rig.bodyPivot.position.y = Math.abs(Math.sin(c.walkPhase)) * 0.16;
+          c.rig.bodyPivot.rotation.z = Math.sin(c.walkPhase) * 0.07;
+          c.rig.leftFoot.position.z = 0.12 + Math.sin(c.walkPhase) * 0.16;
+          c.rig.rightFoot.position.z = 0.12 - Math.sin(c.walkPhase) * 0.16;
+          c.rig.leftArm.position.y = 0.8 + Math.cos(c.walkPhase) * 0.06;
+          c.rig.rightArm.position.y = 0.8 - Math.cos(c.walkPhase) * 0.06;
+
+          c.rig.selectRing.material.opacity = isHovered ? 0.65 : 0;
+        }
+
+        // Place character cleanly on the curved 3D terrain surface
+        const groundY = getTerrainY(c.x, c.z);
+        c.rig.root.position.set(c.x, groundY, c.z);
+        c.rig.root.rotation.y = c.rotY;
+
+        // Project 3D position to screen coordinates for floating nametag pill
+        tempProjVec.set(c.x, groundY - 0.25, c.z);
+        tempProjVec.project(camera);
+        const sx = (tempProjVec.x * 0.5 + 0.5) * window.innerWidth;
+        const sy = (-tempProjVec.y * 0.5 + 0.5) * window.innerHeight + 16;
+        c.tagEl.style.left = `${sx}px`;
+        c.tagEl.style.top = `${sy}px`;
+      });
+
+      // Hard separation pass so two characters never clip into one another even if one is stationary
+      for (let i = 0; i < characters.length; i++) {
+        for (let j = i + 1; j < characters.length; j++) {
+          const a = characters[i];
+          const b = characters[j];
+          const dx = a.x - b.x;
+          const dz = a.z - b.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist < MIN_SEPARATION && dist > 0.0001) {
+            const overlap = MIN_SEPARATION - dist;
+            const nx = dx / dist;
+            const nz = dz / dist;
+            if (selectedCharId === a.id) {
+              b.x -= nx * overlap;
+              b.z -= nz * overlap;
+            } else if (selectedCharId === b.id) {
+              a.x += nx * overlap;
+              a.z += nz * overlap;
+            } else {
+              a.x += nx * (overlap * 0.5);
+              a.z += nz * (overlap * 0.5);
+              b.x -= nx * (overlap * 0.5);
+              b.z -= nz * (overlap * 0.5);
+            }
+          }
+        }
+      }
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+
+    // Start 3D animation loop on window load
+    window.onload = function () {
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
